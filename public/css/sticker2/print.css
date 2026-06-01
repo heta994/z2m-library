@@ -1,0 +1,274 @@
+/* Avery label sheet print layout — US Letter */
+*, *::before, *::after { box-sizing: border-box; }
+
+.avery-pages {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 16px 12px 40px;
+}
+
+.avery-sheet {
+    position: relative;
+    width: 8.5in;
+    height: 11in;
+    background: #fff;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.avery-label-slot {
+    position: absolute;
+    overflow: hidden;
+}
+
+.avery-label-slot > .avery-label {
+    width: 100%;
+    height: 100%;
+}
+
+/* Crop / cut guides — screen, print preview, and print */
+.avery-label,
+.avery-label--empty {
+    border: 1px dashed #9ca3af;
+    background: #fff;
+}
+
+/* Layout: [ QR ] [ TEXT ] [ vertical logo ] */
+.avery-label {
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: var(--col-qr, 0.68in) minmax(0, 1fr) var(--col-logo, 0.26in);
+    align-items: stretch;
+    position: relative;
+}
+
+.avery-label--empty {
+    background: #fafafa;
+}
+
+/* ── QR left (safe inset from label edge) ── */
+.sticker-qr-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Reduced right padding so QR content sits closer to the text zone. */
+    padding: 0.05in 0.01in 0.05in 0.07in;
+    min-width: 0;
+}
+
+.sticker-qr-box {
+    line-height: 0;
+}
+
+.sticker-qr-box svg,
+.sticker-qr-box img {
+    display: block;
+    width: var(--qr-size, 0.62in) !important;
+    height: var(--qr-size, 0.62in) !important;
+}
+
+/* ── Text — beside QR, left-aligned ── */
+.sticker-info {
+    min-width: 0;
+    /* Top/bottom inset ≈ QR inset so the text block starts at the QR top and ends
+       at the QR bottom; space-between fills that span (part top → category bottom). */
+    padding: 0.1in 0 0.1in 2px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    text-align: left;
+    gap: 0;
+}
+
+.sticker-partnum {
+    font-family: Inter, DejaVu Sans, Arial, sans-serif;
+    font-size: var(--fs-part, 10pt);
+    font-weight: 900;
+    color: #111;
+    line-height: 1.08;
+    margin: 0 0 0.012in;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sticker-name {
+    font-size: calc(var(--fs-title, 8pt) * var(--fit-title, 1));
+    font-weight: 700;
+    color: #1a1a1a;
+    line-height: 1.2;
+    margin: 0 0 0.01in;
+    width: 100%;
+    overflow: hidden;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.sticker-label {
+    font-size: calc(var(--fs-subtitle, 6pt) * var(--fit-subtitle, 1));
+    font-weight: 400;
+    color: #444;
+    line-height: 1.22;
+    width: 100%;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+}
+
+.sticker-category {
+    font-size: var(--fs-category, 4.75pt);
+    font-weight: 600;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0.01in 0 0;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ── Z2M vertical logo — right column ── */
+.sticker-logo-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Reduced left padding so logo sits closer to the text zone. */
+    padding: 0.04in 0.06in 0.04in 0.01in;
+    pointer-events: none;
+    min-width: 0;
+}
+
+.sticker-logo-img {
+    height: var(--logo-height, 0.88in);
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    display: block;
+    transform: rotate(-90deg);
+    transform-origin: center center;
+    opacity: 0.92;
+}
+
+/* Horizontal ZERO2MAKER wordmark — sized by width before −90° rotation */
+.sticker-logo-img--wordmark {
+    width: var(--logo-height, 0.88in);
+    height: auto;
+    max-width: none;
+    filter: none;
+}
+
+.sticker-logo-img--bw {
+    filter: grayscale(1) contrast(1.08);
+}
+
+/* ── Compact (5167) overrides via template vars on .avery-sheet ── */
+.avery-sheet[data-layout="compact"] .avery-label {
+    grid-template-columns: var(--col-qr, 0.40in) minmax(0, 1fr) var(--col-logo, 0.20in);
+}
+
+.avery-sheet[data-layout="compact"] .sticker-qr-wrap {
+    padding: 0.025in 0.01in 0.025in 0.035in;
+}
+
+.avery-sheet[data-layout="compact"] .sticker-info {
+    padding: 0.04in 0 0.04in 2px;
+}
+
+.avery-sheet[data-layout="compact"] .sticker-partnum {
+    line-height: 1.05;
+    margin-bottom: 0.006in;
+}
+
+.avery-sheet[data-layout="compact"] .sticker-name {
+    margin-bottom: 0.004in;
+    -webkit-line-clamp: 2;
+}
+
+.avery-sheet[data-layout="compact"] .sticker-category {
+    margin-top: 0.004in;
+}
+
+.avery-sheet[data-layout="compact"] .sticker-logo-wrap {
+    padding: 0.02in 0.03in 0.02in 0.01in;
+}
+
+@media print {
+    @page {
+        size: letter;
+        margin: 0;
+    }
+
+    body {
+        background: #fff !important;
+        margin: 0;
+        padding: 0;
+    }
+
+    .toolbar,
+    .preview-heading,
+    .screen-only {
+        display: none !important;
+    }
+
+    .avery-pages {
+        gap: 0;
+        padding: 0;
+        margin: 0;
+    }
+
+    .avery-sheet {
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+        overflow: visible;
+    }
+
+    .avery-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+    }
+
+    .avery-label,
+    .avery-label--empty {
+        border: 1px dashed #bbb !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .sticker-logo-img--bw {
+        filter: grayscale(1) contrast(1.08);
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+
+@media screen {
+    .avery-sheet {
+        transform-origin: top center;
+    }
+
+    @media (max-width: 900px) {
+        .avery-sheet {
+            transform: scale(0.72);
+            margin-bottom: -2.8in;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .avery-sheet {
+            transform: scale(0.48);
+            margin-bottom: -5.5in;
+        }
+    }
+}

@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* Part Image Styling - Safe fallback for broken images */
+.part-image {
+    object-fit: contain;
+    background: #f8f9fa;
+}

@@ -1,0 +1,7 @@
+﻿Part ID: 265
+Part Number: EMX-001-A
+Image ID: 137
+Path: parts/images/zdbxhn8ZtZcTJkaKmfzPJtFE3BWxKIiLhDuIjD2s.jpg
+URL: 
+Generated URL: http://localhost/storage/parts/images/zdbxhn8ZtZcTJkaKmfzPJtFE3BWxKIiLhDuIjD2s.jpg
+-------------------

@@ -1,0 +1,212 @@
+<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head>
+    <meta charset="utf-8">
+    <title>Z2M Project Database Structure</title>
+    <style>
+        body { font-family: "Segoe UI", Calibri, Arial, sans-serif; line-height: 1.6; color: #333; }
+        h1 { color: #1a5276; border-bottom: 2px solid #1a5276; padding-bottom: 10px; }
+        h2 { color: #1f618d; margin-top: 30px; border-bottom: 1px solid #ddd; }
+        h3 { color: #2980b9; margin-top: 20px; }
+        table { border-collapse: collapse; width: 100%; margin: 15px 0; font-size: 14px; }
+        th, td { border: 1px solid #bdc3c7; padding: 10px; text-align: left; }
+        th { background-color: #f8f9f9; font-weight: bold; color: #2c3e50; }
+        tr:nth-child(even) { background-color: #fcfcfc; }
+        p { margin: 10px 0; }
+        .footer { margin-top: 50px; font-size: 12px; color: #7f8c8d; border-top: 1px solid #eee; padding-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Z2M Project Database Structure & Flow</h1>
+    <p>This document provides a detailed breakdown of the database tables and columns, organized by the functional workflow of the project.</p>
+
+    <hr>
+
+    <h2>1. Authentication & Users (Common Flow)</h2>
+    <p>This module handles logins and role assignments for Admins, Reviewers, and Vendors.</p>
+
+    <h3>Table: <code>users</code></h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Column</th>
+                <th>Type</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>id</td><td>BigInt</td><td>Unique identifier for the user.</td></tr>
+            <tr><td>name</td><td>String</td><td>Full name of the user.</td></tr>
+            <tr><td>email</td><td>String</td><td>User's email address (used for login).</td></tr>
+            <tr><td>password</td><td>String</td><td>Hashed password.</td></tr>
+            <tr><td>vendor_id</td><td>ForeignID</td><td>Link to the vendors table (if the user is a Vendor).</td></tr>
+            <tr><td>role</td><td>Metadata</td><td>Handled via Spatie (Admin, Reviewer, Vendor).</td></tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <h2>2. Part Management (Reviewer Flow)</h2>
+    <p>Reviewers create and maintain the core part library.</p>
+
+    <h3>Table: <code>parts</code></h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Column</th>
+                <th>Type</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>id</td><td>BigInt</td><td>Primary key.</td></tr>
+            <tr><td>serial_id</td><td>String</td><td>Internal Serial Number (e.g., Z2M-0001).</td></tr>
+            <tr><td>part_number</td><td>String</td><td>The main Manufacturer Part Number (MPN).</td></tr>
+            <tr><td>name</td><td>String</td><td>Display name of the part.</td></tr>
+            <tr><td>description</td><td>Text</td><td>Short technical description.</td></tr>
+            <tr><td>category_id</td><td>ForeignID</td><td>Main category classification.</td></tr>
+            <tr><td>subcategory_id</td><td>ForeignID</td><td>Specific sub-classification.</td></tr>
+            <tr><td>status</td><td>Enum</td><td>pending, published (approved), rejected.</td></tr>
+            <tr><td>source_link</td><td>String</td><td>Original source URL where the part was found.</td></tr>
+            <tr><td>image_path</td><td>String</td><td>Main display image path.</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Table: <code>part_manufacturers</code></h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Column</th>
+                <th>Type</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>part_id</td><td>ForeignID</td><td>Link to the parts table.</td></tr>
+            <tr><td>manufacturer_id</td><td>ForeignID</td><td>Link to the master manufacturers list.</td></tr>
+            <tr><td>manufacturer_name</td><td>String</td><td>Name of the manufacturer (e.g., Texas Instruments).</td></tr>
+            <tr><td>manufacturer_part_number</td><td>String</td><td>Exact MPN for this manufacturer.</td></tr>
+            <tr><td>is_primary</td><td>Boolean</td><td>Marks the main manufacturer if multiple exist.</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Table: <code>part_datasheets</code></h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Column</th>
+                <th>Type</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>part_id</td><td>ForeignID</td><td>Link to the parts table.</td></tr>
+            <tr><td>source_name</td><td>String</td><td>Source of the sheet (e.g., "DigiKey", "Mouser").</td></tr>
+            <tr><td>url</td><td>String</td><td>Direct link to the PDF datasheet.</td></tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <h2>3. Marketplace & Listings (Vendor Flow)</h2>
+    <p>Vendors add their specific pricing and availability to existing approved parts.</p>
+
+    <h3>Table: <code>vendors</code></h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Column</th>
+                <th>Type</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>id</td><td>BigInt</td><td>Primary key for the company.</td></tr>
+            <tr><td>name</td><td>String</td><td>Registered company name.</td></tr>
+            <tr><td>website</td><td>String</td><td>Official vendor website.</td></tr>
+            <tr><td>is_verified</td><td>Boolean</td><td>Whether the vendor is trusted by Admin.</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Table: <code>part_vendors</code> (Listings)</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Column</th>
+                <th>Type</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>part_id</td><td>ForeignID</td><td>The part being sold.</td></tr>
+            <tr><td>vendor_id</td><td>ForeignID</td><td>The company selling it.</td></tr>
+            <tr><td>vendor_sku</td><td>String</td><td>Internal SKU used by the Vendor.</td></tr>
+            <tr><td>price</td><td>Decimal</td><td>Selling price.</td></tr>
+            <tr><td>currency</td><td>String</td><td>Typically USD, EUR, INR.</td></tr>
+            <tr><td>product_url</td><td>String</td><td>Direct link to buy the part on the vendor site.</td></tr>
+            <tr><td>status</td><td>Enum</td><td>pending, approved, rejected.</td></tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <h2>4. Classification & Assets (System Data)</h2>
+
+    <h3>Table: <code>categories</code> & <code>subcategories</code></h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Table</th>
+                <th>Column</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>categories</td><td>name</td><td>Main categories like "IC", "Capacitor".</td></tr>
+            <tr><td>subcategories</td><td>name</td><td>Specifics like "Linear Regulators" under IC.</td></tr>
+            <tr><td>subcategories</td><td>long_name</td><td>Detailed full name for SEO.</td></tr>
+        </tbody>
+    </table>
+
+    <h3>Table: <code>part_images</code></h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Column</th>
+                <th>Type</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>part_id</td><td>ForeignID</td><td>Link to part.</td></tr>
+            <tr><td>path</td><td>String</td><td>Storage path for the image file.</td></tr>
+            <tr><td>type</td><td>String</td><td>Gallery placement (thumb/main).</td></tr>
+            <tr><td>status</td><td>String</td><td>Visibility status.</td></tr>
+        </tbody>
+    </table>
+
+    <hr>
+
+    <h2>5. Review & Approval (Admin Flow)</h2>
+
+    <h3>Table: <code>role_requests</code></h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Column</th>
+                <th>Type</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>user_id</td><td>ForeignID</td><td>User requesting elevated access.</td></tr>
+            <tr><td>requested_role</td><td>String</td><td>reviewer or vendor.</td></tr>
+            <tr><td>status</td><td>String</td><td>pending, approved, rejected.</td></tr>
+            <tr><td>request_data</td><td>JSON</td><td>Additional info submitted for approval.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="footer">
+        <p>Documentation generated for Z2M Part Number Marketplace Project.</p>
+    </div>
+</body>
+</html>
